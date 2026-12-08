@@ -300,7 +300,7 @@
       const r = await fetch(`${API}/contents/config.json`, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(body) });
       if (r.ok) { const j = await r.json(); state.config = draft; state.sha = j.content.sha; loadAudit().then(() => state.tab === 'admin' && renderAdmin()); return; }
       if (r.status === 409 || r.status === 422) continue;
-      if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('편집 권한이 없습니다. 편집 권한 인증을 다시 해 주세요.');
+      if (r.status === 401 || r.status === 403 || r.status === 404) { store.del('ghToken'); renderAdmin(); throw new Error('편집 권한이 만료되었습니다. 편집 비밀번호를 다시 입력해 주세요.'); }
       throw new Error('저장하지 못했습니다 (' + r.status + ')');
     }
     throw new Error('다른 곳에서 동시에 수정되어 저장하지 못했습니다. 다시 시도해 주세요.');
@@ -328,20 +328,78 @@
     const first = $('ffields').querySelector('input,textarea,select'); if (first) first.focus();
   }
 
+  // ---- 편집 비밀번호: 저장소의 GitHub 토큰을 비밀번호로 암호화해 edit-key.json 에 보관합니다.
+  //      비밀번호를 맞게 입력한 기기에서만 토큰이 풀리고, 비밀번호 자체는 어디에도 저장하지 않습니다.
+  const ITER = 600000;
+  const u8 = (b64) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  async function deriveKey(password, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  async function loadEditKey() {
+    const r = await fetch(`${API}/contents/edit-key.json?ref=main&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error('편집 설정을 불러오지 못했습니다 (' + r.status + ')');
+    const j = await r.json();
+    return { data: JSON.parse(b64decode(j.content)), sha: j.sha };
+  }
+  async function checkToken(tok) {
+    const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${tok}` } });
+    const j = r.ok ? await r.json() : null;
+    return !!(j && j.permissions && j.permissions.push);
+  }
+
   function requireEdit(fn) {
     if (token()) return fn();
     form({
-      title: '편집 권한 인증',
-      desc: '추가, 수정, 삭제하려면 이 저장소에 쓸 수 있는 GitHub 토큰이 필요합니다. 인증한 기기에서는 이후에도 계속 편집할 수 있습니다.<br>' +
-        `<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a>: Repository access → Only select repositories → <b>${esc(REPO)}</b>, Permissions → Contents → <b>Read and write</b>`,
-      fields: [{ name: 'tok', label: 'GitHub 토큰', type: 'password', placeholder: 'github_pat_…' }],
-      ok: '인증',
-      onSubmit: async ({ tok }) => {
-        if (!tok) throw new Error('토큰을 입력해 주세요.');
-        const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${tok}` } });
-        const j = r.ok ? await r.json() : null;
-        if (!j || !(j.permissions && j.permissions.push)) throw new Error('이 토큰으로는 저장소를 수정할 수 없습니다.');
+      title: '편집 비밀번호 입력',
+      desc: '추가, 수정, 삭제하려면 편집 비밀번호를 입력하세요. 인증한 기기에서는 이후에도 계속 편집할 수 있습니다.' +
+        '<br><a href="#" id="setupLink" style="font-size:10.5px;color:var(--muted)">관리자: 편집 비밀번호 설정·변경</a>',
+      fields: [{ name: 'pw', label: '비밀번호', type: 'password', placeholder: '비밀번호' }],
+      ok: '확인',
+      onSubmit: async ({ pw }) => {
+        if (!pw) throw new Error('비밀번호를 입력해 주세요.');
+        const key = await loadEditKey();
+        if (!key) throw new Error('아직 편집 비밀번호가 설정되지 않았습니다. 아래 관리자 설정을 먼저 해 주세요.');
+        const d = key.data;
+        let tok;
+        try {
+          const k = await deriveKey(pw, u8(d.salt), d.iter || ITER);
+          tok = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(d.iv) }, k, u8(d.ct)));
+        } catch (e) { throw new Error('비밀번호가 올바르지 않습니다.'); }
+        if (!(await checkToken(tok))) throw new Error('편집용 토큰이 만료되었습니다. 관리자에게 편집 설정을 다시 해 달라고 요청해 주세요.');
         store.set('ghToken', tok); toast('이 기기에서 편집이 허용되었습니다.'); renderAdmin(); setTimeout(fn, 50);
+      },
+    });
+    const link = $('setupLink');
+    if (link) link.onclick = (e) => { e.preventDefault(); $('formdlg').close(); setupEdit(fn); };
+  }
+
+  function setupEdit(fn) {
+    form({
+      title: '편집 비밀번호 설정 (관리자)',
+      desc: '이 저장소에 쓸 수 있는 GitHub 토큰을 편집 비밀번호로 암호화해 저장합니다. 토큰과 비밀번호는 이 브라우저 밖으로 그대로 나가지 않습니다.<br>' +
+        `<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a>: Repository access → Only select repositories → <b>${esc(REPO)}</b>, Permissions → Contents → <b>Read and write</b>, 만료 기간은 가장 길게`,
+      fields: [{ name: 'tok', label: 'GitHub 토큰', type: 'password', placeholder: 'github_pat_…' },
+               { name: 'pw', label: '편집 비밀번호', type: 'password' },
+               { name: 'pw2', label: '편집 비밀번호 확인', type: 'password' }],
+      ok: '저장',
+      onSubmit: async ({ tok, pw, pw2 }) => {
+        if (!tok || !pw) throw new Error('토큰과 비밀번호를 모두 입력해 주세요.');
+        if (pw !== pw2) throw new Error('비밀번호 확인이 일치하지 않습니다.');
+        if (pw.length < 8) throw new Error('비밀번호는 8자 이상으로 정해 주세요.');
+        if (!(await checkToken(tok))) throw new Error('이 토큰으로는 저장소를 수정할 수 없습니다. 권한을 확인해 주세요.');
+        const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+        const k = await deriveKey(pw, salt, ITER);
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(tok));
+        const data = { v: 1, iter: ITER, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct) };
+        const existing = await loadEditKey();
+        const body = { message: '편집 비밀번호 설정', branch: 'main', content: b64encode(JSON.stringify(data) + '\n') };
+        if (existing) body.sha = existing.sha;
+        const r = await fetch(`${API}/contents/edit-key.json`, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error('저장하지 못했습니다 (' + r.status + ')');
+        store.set('ghToken', tok); toast('편집 비밀번호가 설정되었습니다.'); renderAdmin(); if (fn) setTimeout(fn, 50);
       },
     });
   }
@@ -484,7 +542,7 @@
     const c = state.config;
     if (!c) { box.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
     const unlocked = !!token();
-    let h = `<div class="lock ${unlocked ? 'ok' : ''}">${unlocked ? '✓ 이 기기에서 편집이 허용되었습니다.' : '🔒 보기 전용입니다. 추가·수정·삭제를 누르면 편집 권한을 확인합니다.'}` +
+    let h = `<div class="lock ${unlocked ? 'ok' : ''}">${unlocked ? '✓ 이 기기에서 편집이 허용되었습니다.' : '🔒 보기 전용입니다. 추가·수정·삭제를 누르면 편집 비밀번호를 확인합니다.'}` +
       (unlocked ? ' <button class="op" id="logout" style="font-size:11px">이 기기 편집 해제</button>' : '') + '</div>';
 
     // 블로그 아이디
