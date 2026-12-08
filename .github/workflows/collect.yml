@@ -9,6 +9,8 @@ on:
     - cron: "3 21,9 * * *"
     - cron: "33 21,9 * * *"
     - cron: "13 22,10 * * *"
+    # 예약 작동 확인용 1회성 테스트: 2026-12-08 23:57 KST (UTC 14:57) — 확인 후 삭제
+    - cron: "57 14 8 12 *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,7 +37,7 @@ jobs:
         id: slot
         run: |
           # 예약 실행은 06시/18시 회차로 기록하고, 이미 있으면 건너뜁니다. 수동 실행은 실제 시각으로 기록합니다.
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" != "57 14 8 12 *" ]; then
             H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y-%m-%d)
             if [ "$H" -ge 18 ]; then S="18"; elif [ "$H" -ge 6 ]; then S="06"; else S="18"; D=$(TZ=Asia/Seoul date -d yesterday +%Y-%m-%d); fi
             echo "STARTED_AT=${D}T${S}:00:00+09:00" >> "$GITHUB_ENV"
