@@ -69,6 +69,27 @@ def fetch_tasks(server_url: str) -> list[dict[str, Any]]:
     return tasks
 
 
+def load_tasks_from_config(config_path: str) -> list[dict[str, Any]]:
+    """GitHub 판 사이트: config.json 의 일반·세부 키워드를 모두 수집합니다."""
+    config = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    tasks: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for group in config.get("groups", []):
+        for keyword in group.get("keywords", []) + group.get("detailKeywords", []):
+            if keyword["id"] in seen:
+                continue
+            seen.add(keyword["id"])
+            tasks.append(
+                {
+                    "groupId": group["id"],
+                    "groupName": group["name"],
+                    "keywordId": keyword["id"],
+                    "keywordText": keyword["text"],
+                }
+            )
+    return tasks
+
+
 def build_search_url(keyword_text: str) -> str:
     return (
         "https://search.naver.com/search.naver?ssc=tab.blog.all&sm=tab_jum&query="
@@ -455,12 +476,13 @@ def run_scraper(
     max_retry_attempts: int = DEFAULT_MAX_RETRY_ATTEMPTS,
     dry_run: bool = False,
     summary_file: str | None = None,
+    config_path: str | None = None,
 ) -> None:
     print(f"[{datetime.now()}] 네이버 블로그 순위 수집기 시작...")
     print(f"서버 URL: {server_url}")
 
     try:
-        tasks = fetch_tasks(server_url)
+        tasks = load_tasks_from_config(config_path) if config_path else fetch_tasks(server_url)
     except Exception as exc:
         print(f"서버에서 키워드 목록을 가져오는데 실패했습니다: {exc}")
         raise
@@ -517,6 +539,7 @@ if __name__ == "__main__":
     )
     parser.add_argument("--dry-run", action="store_true", help="수집·검증만 하고 업로드하지 않음(시험 운영용)")
     parser.add_argument("--summary-file", help="수집 결과 요약 JSON 저장 경로")
+    parser.add_argument("--config", help="키워드를 서버 대신 이 config.json 에서 읽음(GitHub 판)")
     args = parser.parse_args()
     run_scraper(
         server_url=args.server_url.rstrip("/"),
@@ -528,4 +551,5 @@ if __name__ == "__main__":
         max_retry_attempts=max(args.max_retry_attempts, 0),
         dry_run=args.dry_run,
         summary_file=args.summary_file,
+        config_path=args.config,
     )
