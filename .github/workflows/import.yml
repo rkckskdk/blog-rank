@@ -1,0 +1,61 @@
+name: Import from old site (one-time)
+
+# 기존 사이트(Secrets 의 DASHBOARD_URL)에서 최근 수집 기록을 가져오고,
+# 선택하면 키워드·블로그 아이디·체험단 링크로 config.json 을 만듭니다.
+on:
+  workflow_dispatch:
+    inputs:
+      write_config:
+        description: "config.json 도 기존 사이트 목록으로 새로 만들까요? (처음 한 번만)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect-and-publish
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import
+        env:
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: |
+          ARGS=(--out docs/data --config config.json)
+          if [ "${{ inputs.write_config }}" = "true" ]; then ARGS+=(--write-config); fi
+          python import_history.py "${ARGS[@]}"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data config.json
+          git commit -m "기존 사이트에서 기록 가져오기" || echo "변경 없음"
+          git pull --rebase
+          git push
+
+  deploy:
+    needs: import
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4

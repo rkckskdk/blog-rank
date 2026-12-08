@@ -1,23 +1,14 @@
 name: Collect and publish
 
 # 한국 시간 06:00 / 18:00 (GitHub 예약은 UTC 기준이며 몇 분~수십 분 늦게 시작될 수 있습니다)
+# 키워드·블로그 아이디·체험단 링크는 저장소의 config.json (페이지의 '키워드 & 아이디 관리' 탭에서 편집)
 on:
   schedule:
     - cron: "0 21,9 * * *"
   workflow_dispatch:
-    inputs:
-      upload:
-        description: "기존 대시보드에도 업로드할까요? (클라우드 컴퓨터를 끄기 전에는 false)"
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths: ["docs/index.html"]
-
-# 기존 대시보드(DASHBOARD_URL, 저장소 Secrets)로의 업로드는 클라우드 컴퓨터를 끌 때까지 꺼 둡니다.
-# 완전히 옮길 때 UPLOAD_ON_SCHEDULE 을 "true" 로 바꾸세요.
-env:
-  UPLOAD_ON_SCHEDULE: "false"
 
 permissions:
   contents: write
@@ -48,19 +39,13 @@ jobs:
 
       - name: Run collector
         env:
-          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
           PYTHONUNBUFFERED: "1"
         run: |
           echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
-          ARGS=(--server-url "$DASHBOARD_URL" --summary-file "out/summary.json")
-          if [ "${{ github.event_name }}" = "schedule" ]; then UPLOAD="$UPLOAD_ON_SCHEDULE"; else UPLOAD="${{ inputs.upload }}"; fi
-          if [ "$UPLOAD" != "true" ]; then ARGS+=(--dry-run); echo "기존 대시보드 업로드: 끔"; fi
-          python naver_scraper_worker.py "${ARGS[@]}"
+          python naver_scraper_worker.py --config config.json --dry-run --summary-file out/summary.json
 
       - name: Build site data
-        env:
-          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
-        run: python build_site_data.py --summary out/summary.json --out docs/data --started-at "$STARTED_AT"
+        run: python build_site_data.py --summary out/summary.json --config config.json --out docs/data --started-at "$STARTED_AT"
 
       - name: Commit data
         run: |
