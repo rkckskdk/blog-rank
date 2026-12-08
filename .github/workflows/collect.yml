@@ -4,7 +4,11 @@ name: Collect and publish
 # 키워드·블로그 아이디·체험단 링크는 저장소의 config.json (페이지의 '키워드 & 아이디 관리' 탭에서 편집)
 on:
   schedule:
-    - cron: "0 21,9 * * *"
+    # 정각(00분)은 GitHub 예약이 몰려 지연·누락이 잦아 3분과 33분(백업)에 실행합니다.
+    # 같은 회차(06시/18시)가 이미 수집됐으면 백업 실행은 건너뜁니다.
+    - cron: "3 21,9 * * *"
+    - cron: "33 21,9 * * *"
+    - cron: "13 22,10 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -27,27 +31,44 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Decide slot
+        id: slot
+        run: |
+          # 예약 실행은 06시/18시 회차로 기록하고, 이미 있으면 건너뜁니다. 수동 실행은 실제 시각으로 기록합니다.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            H=$(TZ=Asia/Seoul date +%H); D=$(TZ=Asia/Seoul date +%Y-%m-%d)
+            if [ "$H" -ge 18 ]; then S="18"; elif [ "$H" -ge 6 ]; then S="06"; else S="18"; D=$(TZ=Asia/Seoul date -d yesterday +%Y-%m-%d); fi
+            echo "STARTED_AT=${D}T${S}:00:00+09:00" >> "$GITHUB_ENV"
+            ID="$(echo $D | tr -d -)-$S"
+            if [ -f "docs/data/runs/$ID.json" ]; then echo "이미 수집된 회차($ID) — 건너뜁니다."; echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+          else
+            echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.slot.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Install dependencies
+        if: steps.slot.outputs.skip != 'true'
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
       - name: Run collector
+        if: steps.slot.outputs.skip != 'true'
         env:
           PYTHONUNBUFFERED: "1"
-        run: |
-          echo "STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
-          python naver_scraper_worker.py --config config.json --dry-run --summary-file out/summary.json
+        run: python naver_scraper_worker.py --config config.json --dry-run --summary-file out/summary.json
 
       - name: Build site data
+        if: steps.slot.outputs.skip != 'true'
         run: python build_site_data.py --summary out/summary.json --config config.json --out docs/data --started-at "$STARTED_AT"
 
       - name: Commit data
+        if: steps.slot.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
