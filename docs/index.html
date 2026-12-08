@@ -31,7 +31,23 @@
   .navbtn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; color: var(--muted);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
   .navbtn:disabled { opacity: .35; cursor: default; }
-  .datelabel { font-size: 15px; font-weight: 700; letter-spacing: -.2px; }
+  .datelabel { font-size: 15px; font-weight: 700; letter-spacing: -.2px; border: 0; background: none; padding: 2px 4px; border-radius: 6px; cursor: pointer; color: inherit; }
+  .datelabel:hover { background: #f1f5f9; }
+  .datewrap { position: relative; }
+  .cal { position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(15,23,42,.15); padding: 12px; width: 272px; }
+  .cal .chd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+  .cal .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .cal .dow { font-size: 10px; color: var(--muted); padding: 4px 0; }
+  .cal .d { font-size: 12px; height: 32px; border: 0; background: none; border-radius: 8px; color: #cbd5e1; cursor: default; position: relative; }
+  .cal .d.has { color: var(--text); font-weight: 600; cursor: pointer; }
+  .cal .d.has::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--green); }
+  .cal .d.has:hover { background: #f1f5f9; }
+  .cal .d.sel { background: #0f172a; color: #fff; }
+  .cal .d.sel::after { background: #fff; }
+  .cal .slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .cal .slots .t { font-size: 11px; color: var(--muted); width: 100%; }
+  .cal .slot { border: 1px solid var(--line-strong); background: #fff; border-radius: 999px; font-size: 11.5px; padding: 4px 11px; cursor: pointer; }
+  .cal .slot.on { background: var(--green); border-color: var(--green); color: #fff; }
   .auto { font-size: 10.5px; color: var(--muted); }
   .spacer { flex: 1; }
   .ghost { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; font-size: 11px; padding: 5px 9px; cursor: pointer; color: var(--text); }
@@ -132,7 +148,7 @@
     </div>
     <div class="daterow" id="daterow">
       <button class="navbtn" id="prev" aria-label="이전 수집 기록">‹</button>
-      <span class="datelabel" id="datelabel">불러오는 중…</span>
+      <span class="datewrap"><button class="datelabel" id="datelabel" title="날짜를 골라 지난 순위를 봅니다" aria-haspopup="dialog">불러오는 중…</button><div class="cal" id="cal" hidden></div></span>
       <button class="navbtn" id="next" aria-label="다음 수집 기록">›</button>
       <span class="auto">🕒 매일 06, 18시 자동 업데이트</span>
       <span class="spacer"></span>
@@ -612,6 +628,56 @@
     try { await Promise.all([loadConfig(), loadAudit()]); renderAdmin(); }
     catch (e) { $('content').innerHTML = '<div class="empty">키워드 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'; }
   }
+
+  // ---------- 달력: 날짜를 골라 그날의 수집 회차로 이동 ----------
+  const cal = { y: 0, m: 0, day: null };
+  const dayKey = (id) => id.slice(0, 8); // 'YYYYMMDD'
+  function runsByDay() {
+    const map = new Map();
+    (state.index ? state.index.runs : []).forEach((r, pos) => { const k = dayKey(r.id); if (!map.has(k)) map.set(k, []); map.get(k).push({ ...r, pos }); });
+    for (const v of map.values()) v.sort((a, b) => a.id.localeCompare(b.id));
+    return map;
+  }
+  function openCal() {
+    if (!state.index) return;
+    const cur = state.index.runs[state.pos].id;
+    cal.y = +cur.slice(0, 4); cal.m = +cur.slice(4, 6) - 1; cal.day = dayKey(cur);
+    renderCal(); $('cal').hidden = false;
+  }
+  function renderCal() {
+    const map = runsByDay();
+    const keys = [...map.keys()].sort();
+    const ym = (y, m) => `${y}${String(m + 1).padStart(2, '0')}`;
+    const minYM = keys.length ? keys[0].slice(0, 6) : ym(cal.y, cal.m), maxYM = keys.length ? keys[keys.length - 1].slice(0, 6) : ym(cal.y, cal.m);
+    const curYM = ym(cal.y, cal.m);
+    const first = new Date(cal.y, cal.m, 1).getDay(), days = new Date(cal.y, cal.m + 1, 0).getDate();
+    const curRun = state.index.runs[state.pos].id;
+    let h = `<div class="chd"><button class="navbtn" id="calPrev" ${curYM <= minYM ? 'disabled' : ''} aria-label="이전 달">‹</button>` +
+      `<span>${cal.y}년 ${cal.m + 1}월</span><button class="navbtn" id="calNext" ${curYM >= maxYM ? 'disabled' : ''} aria-label="다음 달">›</button></div><div class="grid">` +
+      DAYS.map(d => `<div class="dow">${d}</div>`).join('') + '<div></div>'.repeat(first);
+    for (let d = 1; d <= days; d++) {
+      const k = `${curYM}${String(d).padStart(2, '0')}`, has = map.has(k);
+      h += `<button class="d${has ? ' has' : ''}${k === cal.day ? ' sel' : ''}" ${has ? `data-day="${k}"` : 'disabled'}>${d}</button>`;
+    }
+    h += '</div>';
+    if (cal.day && map.has(cal.day)) {
+      const k = cal.day;
+      h += `<div class="slots"><span class="t">${+k.slice(4, 6)}월 ${+k.slice(6, 8)}일 수집 기록</span>` +
+        map.get(k).map(r => `<button class="slot${r.id === curRun ? ' on' : ''}" data-pos="${r.pos}">${r.id.slice(9, 11)}시</button>`).join('') + '</div>';
+    }
+    const box = $('cal'); box.innerHTML = h;
+    $('calPrev').onclick = (e) => { e.stopPropagation(); if (--cal.m < 0) { cal.m = 11; cal.y--; } renderCal(); };
+    $('calNext').onclick = (e) => { e.stopPropagation(); if (++cal.m > 11) { cal.m = 0; cal.y++; } renderCal(); };
+    box.querySelectorAll('[data-day]').forEach(b => b.onclick = (e) => {
+      e.stopPropagation(); cal.day = b.dataset.day; const runs = map.get(cal.day);
+      if (runs.length === 1) { $('cal').hidden = true; loadRun(runs[0].pos); } else renderCal();
+    });
+    box.querySelectorAll('[data-pos]').forEach(b => b.onclick = (e) => { e.stopPropagation(); $('cal').hidden = true; loadRun(+b.dataset.pos); });
+  }
+  $('datelabel').onclick = (e) => { e.stopPropagation(); $('cal').hidden ? openCal() : ($('cal').hidden = true); };
+  $('cal').onclick = (e) => e.stopPropagation();
+  document.addEventListener('click', () => { $('cal').hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('cal').hidden = true; });
 
   // ---------- 탭·버튼 ----------
   function setTab(t) {
