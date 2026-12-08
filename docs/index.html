@@ -9,119 +9,193 @@
   :root {
     --bg: #f8fafc; --card: #ffffff; --line: #e2e8f0; --line-strong: #cbd5e1;
     --text: #0f172a; --muted: #64748b; --faint: rgba(148,163,184,.25);
-    --green-bg: rgb(200,230,201); --green-fg: #022c22;
-    --pink-bg: rgb(255,205,210); --pink-fg: #4c0519;
+    --green-bg: rgb(200,230,201); --green-fg: #022c22; --green: #059669;
+    --pink-bg: rgb(255,205,210); --pink-fg: #4c0519; --red: #dc2626;
     --head: #f1f5f9;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; }
   header.top { background: #fff; border-bottom: 1px solid var(--line); }
-  header.top .inner { max-width: 856px; margin: 0 auto; padding: 12px 0; }
-  header.top h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
-  main { max-width: 856px; margin: 16px auto 40px; padding: 0 0; }
+  header.top .inner { max-width: 856px; margin: 0 auto; padding: 12px 0; display: flex; align-items: center; }
+  header.top h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.2px; flex: 1; }
+  .iconbtn { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; color: var(--muted); font-size: 14px; }
+  main { max-width: 856px; margin: 16px auto 40px; }
   .toolbar { background: #fff; border: 1px solid var(--line); border-radius: 8px 8px 0 0; padding: 12px 16px 10px; position: sticky; top: 0; z-index: 5; }
   .tabs { display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 3px; gap: 2px; }
-  .tabs span { font-size: 11px; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
-  .tabs span.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .tabs button { font-size: 11px; padding: 5px 10px; border-radius: 6px; color: var(--muted); border: 0; background: none; cursor: pointer; }
+  .tabs button.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
   .daterow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
   .navbtn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; color: var(--muted);
     display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
   .navbtn:disabled { opacity: .35; cursor: default; }
   .datelabel { font-size: 15px; font-weight: 700; letter-spacing: -.2px; }
-  .auto { font-size: 10.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .auto { font-size: 10.5px; color: var(--muted); }
   .spacer { flex: 1; }
-  .ghost { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; font-size: 11px; padding: 5px 9px; cursor: pointer; color: var(--text); font-family: inherit; }
+  .ghost { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; font-size: 11px; padding: 5px 9px; cursor: pointer; color: var(--text); }
   .ghost:hover { background: #f8fafc; }
   .content { background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 6px 16px 16px; }
   .group { margin-top: 12px; }
   .ghead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .ghead h2 { margin: 0; font-size: 14px; font-weight: 700; }
-  .pill { border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 10px; padding: 2px 8px; cursor: pointer; font-family: inherit; color: var(--text); }
+  .pill { border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 10px; padding: 2px 8px; cursor: pointer; color: var(--text); }
   .hint { margin-left: auto; font-size: 10px; color: var(--muted); }
   .scroll { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
-  .detail table { width: auto; }
-  th { background: var(--head); font-weight: 600; font-size: 11px; height: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  th a { color: inherit; text-decoration: none; }
-  th a:hover { text-decoration: underline; }
-  th.rk, td.rk { width: 38px; text-align: center; font-weight: 600; font-size: 11px; background: var(--head); }
-  .detail th:not(.rk), .detail td:not(.rk) { width: 112px; min-width: 112px; }
-  td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; text-align: center; height: 32px; }
-  td a { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; padding: 6px 6px; color: inherit; text-decoration: none; }
-  td a:hover { opacity: .75; }
-  td.other { color: var(--faint); }
-  td.blog { background: var(--green-bg); color: var(--green-fg); font-weight: 700; }
-  td.post { background: var(--pink-bg); color: var(--pink-fg); font-weight: 700; }
+  table.rank { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
+  .detail table.rank { width: auto; }
+  .rank th { background: var(--head); font-weight: 600; font-size: 11px; height: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank th a { color: inherit; text-decoration: none; }
+  .rank th a:hover { text-decoration: underline; }
+  .rank th.rk, .rank td.rk { width: 38px; text-align: center; font-weight: 600; font-size: 11px; background: var(--head); }
+  .detail .rank th:not(.rk), .detail .rank td:not(.rk) { width: 112px; min-width: 112px; }
+  .rank td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; text-align: center; height: 32px; }
+  .rank td a { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; padding: 6px 6px; color: inherit; text-decoration: none; }
+  .rank td a:hover { opacity: .75; }
+  .rank td.other { color: var(--faint); }
+  .rank td.blog { background: var(--green-bg); color: var(--green-fg); font-weight: 700; }
+  .rank td.post { background: var(--pink-bg); color: var(--pink-fg); font-weight: 700; }
   .id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
   .new { font-size: 9px; font-weight: 600; opacity: .7; letter-spacing: -.2px; }
   .legend { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 14px; font-size: 10.5px; color: var(--muted); }
   .legend i { display: inline-block; width: 16px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line-strong); }
-  .back { border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 4px 0; font-family: inherit; }
-  .empty { padding: 40px 0; text-align: center; color: var(--muted); font-size: 13px; }
+  .back { border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 4px 0; }
+  .empty { padding: 30px 0; text-align: center; color: var(--muted); font-size: 12px; }
   footer { max-width: 856px; margin: 0 auto 30px; font-size: 10.5px; color: var(--muted); }
-  dialog { border: 0; border-radius: 10px; padding: 18px; width: 300px; box-shadow: 0 10px 40px rgba(15,23,42,.25); font-family: inherit; }
+
+  /* 관리 탭 */
+  .card { border: 1px solid var(--line); border-radius: 12px; margin-top: 16px; overflow: hidden; }
+  .card > .chead { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .card > .chead h3 { margin: 0; font-size: 16px; }
+  .card .cbody { padding: 0 0 6px; }
+  .btn { background: var(--green); color: #fff; border: 0; border-radius: 6px; font-size: 11px; font-weight: 600; padding: 6px 11px; cursor: pointer; }
+  .btn.sec { background: #fff; color: var(--text); border: 1px solid var(--line-strong); }
+  .btn.dark { background: #0f172a; }
+  .btn.danger { background: var(--red); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .list th { text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  .list td { padding: 11px 12px; border-bottom: 1px solid var(--line); }
+  .list tr:last-child td { border-bottom: 0; }
+  .list td.idc a { color: var(--green); text-decoration: none; font-weight: 500; }
+  .list td.ops { text-align: right; white-space: nowrap; }
+  .op { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 13px; padding: 2px 5px; }
+  .op.x { color: var(--red); }
+  .linkgroup { border-bottom: 1px solid var(--line); }
+  .linkgroup:last-child { border-bottom: 0; }
+  .linkrow { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 12px; }
+  .linkrow a { color: var(--text); text-decoration: none; word-break: break-all; }
+  .linkrow .cnt { font-size: 10.5px; color: var(--muted); }
+  .linkrow .note { font-size: 10.5px; color: var(--muted); }
+  .linkrow .toggle { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 11px; padding: 0 4px; }
+  .sub { padding-left: 30px; background: #fbfdff; }
+  .kgroup { border: 1px solid var(--line); border-radius: 10px; margin: 12px 14px; }
+  .kgroup .khead { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .kgroup .khead b { font-size: 13px; }
+  .kgroup .khead .cnt { font-size: 10.5px; color: var(--muted); }
+  .ksec { padding: 10px 12px; }
+  .ksec .kt { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 11.5px; background: #fff; }
+  .chip .op { font-size: 11px; padding: 0 4px; }
+  .lock { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 12px; }
+  .lock.ok { color: var(--green); }
+  .audit td { font-size: 11.5px; }
+  .muted { color: var(--muted); }
+
+  dialog { border: 0; border-radius: 12px; padding: 18px; width: 340px; max-width: calc(100vw - 24px); box-shadow: 0 10px 40px rgba(15,23,42,.25); }
   dialog::backdrop { background: rgba(15,23,42,.35); }
-  dialog h3 { margin: 0 0 4px; font-size: 14px; }
-  dialog p { margin: 0 0 12px; font-size: 11px; color: var(--muted); }
+  dialog h3 { margin: 0 0 6px; font-size: 15px; }
+  dialog p { margin: 0 0 12px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+  dialog label.f { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 4px; }
+  dialog input[type=text], dialog input[type=password], dialog textarea, dialog select { width: 100%; border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 9px; font-size: 12.5px; font-family: inherit; }
+  dialog textarea { min-height: 90px; resize: vertical; }
+  .dfoot { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+  .err { color: var(--red); font-size: 11px; margin-top: 8px; min-height: 14px; }
   .glist { background: #f8fafc; border-radius: 8px; padding: 4px 10px; }
   .glist label { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
   .glist label:last-child { border-bottom: 0; }
-  .glist input { accent-color: #059669; }
-  .dfoot { display: flex; justify-content: space-between; margin-top: 12px; }
-  .dark { background: #0f172a; color: #fff; border: 0; border-radius: 6px; font-size: 11px; padding: 6px 12px; cursor: pointer; font-family: inherit; }
-  @media (max-width: 880px) { header.top .inner, main, footer { padding-left: 10px; padding-right: 10px; } main table:not(.dt) { min-width: 760px; } }
+  .glist input { accent-color: var(--green); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0f172a; color: #fff; font-size: 12px; padding: 9px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 880px) { header.top .inner, main, footer { padding-left: 10px; padding-right: 10px; } main table.rank:not(.dt) { min-width: 760px; } }
 </style>
 </head>
 <body>
-<header class="top"><div class="inner"><h1>블로그 순위 : 바디컨설팅</h1></div></header>
+<header class="top"><div class="inner"><h1>블로그 순위 : 바디컨설팅</h1><button class="iconbtn" id="refresh" title="대시보드 데이터 새로고침" aria-label="대시보드 데이터 새로고침">↻</button></div></header>
 <main>
   <div class="toolbar">
-    <div class="tabs"><span class="on">순위</span></div>
-    <div class="daterow">
-      <button class="navbtn" id="prev" aria-label="이전 회차">‹</button>
+    <div class="tabs" role="tablist">
+      <button role="tab" class="on" id="tab-rank">순위</button>
+      <button role="tab" id="tab-admin">키워드 &amp; 아이디 관리</button>
+    </div>
+    <div class="daterow" id="daterow">
+      <button class="navbtn" id="prev" aria-label="이전 수집 기록">‹</button>
       <span class="datelabel" id="datelabel">불러오는 중…</span>
-      <button class="navbtn" id="next" aria-label="다음 회차">›</button>
+      <button class="navbtn" id="next" aria-label="다음 수집 기록">›</button>
       <span class="auto">🕒 매일 06, 18시 자동 업데이트</span>
       <span class="spacer"></span>
-      <button class="ghost" id="hidebtn">👁‍🗨 지점 숨기기</button>
+      <button class="ghost" id="hidebtn" title="이 기기에서 표시할 지점을 선택합니다">👁‍🗨 지점 숨기기</button>
     </div>
   </div>
   <div class="content" id="content"><div class="empty">불러오는 중…</div></div>
 </main>
-<footer>순위는 로그인하지 않은 상태의 네이버 블로그 검색 결과 1~9위입니다. 'new'는 직전 회차에 없던 글입니다.</footer>
+<footer id="foot">순위는 로그인하지 않은 상태의 네이버 블로그 검색 결과 1~9위입니다. 'new'는 직전 회차에 없던 글입니다.</footer>
 
 <dialog id="hidedlg">
   <h3>지점 숨기기</h3>
   <p>이 기기에서만 지점을 숨기거나 다시 표시할 수 있습니다.</p>
   <div class="glist" id="glist"></div>
-  <div class="dfoot"><button class="ghost" id="showall">전체 표시</button><button class="dark" id="closedlg">닫기</button></div>
+  <div class="dfoot" style="justify-content:space-between"><button class="btn sec" id="showall">전체 표시</button><button class="btn dark" id="closedlg">닫기</button></div>
 </dialog>
+
+<dialog id="formdlg">
+  <form method="dialog" id="form">
+    <h3 id="ftitle"></h3>
+    <p id="fdesc"></p>
+    <div id="ffields"></div>
+    <div class="err" id="ferr"></div>
+    <div class="dfoot"><button type="button" class="btn sec" id="fcancel">취소</button><button type="submit" class="btn" id="fok">저장</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
 
 <script>
 (() => {
-  const state = { index: null, pos: 0, run: null, detailGroup: null, hidden: new Set() };
-  const cache = {};
+  // ---------- 공통 ----------
+  const OWNER = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'rkckskdk';
+  const REPO = location.hostname.endsWith('.github.io') ? (location.pathname.split('/')[1] || 'blog-rank') : 'blog-rank';
+  const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const $ = (id) => document.getElementById(id);
   const DAYS = ['일','월','화','수','목','금','토'];
-
-  try { state.hidden = new Set(JSON.parse(localStorage.getItem('hiddenGroups') || '[]')); } catch (e) {}
-  const saveHidden = () => { try { localStorage.setItem('hiddenGroups', JSON.stringify([...state.hidden])); } catch (e) {} };
-
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const searchUrl = (q) => 'https://search.naver.com/search.naver?ssc=tab.blog.all&query=' + encodeURIComponent(q);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200); }
+  async function getJSON(url) { const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+  function kst(iso) { const d = new Date(iso); return new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000); }
+  function slotLabel(iso) { const k = kst(iso); return `${k.getMonth() + 1}월 ${k.getDate()}일 ${DAYS[k.getDay()]}요일 ${String(k.getHours()).padStart(2, '0')}시 기준`; }
+  function timeLabel(iso) { const k = kst(iso); return `${k.getFullYear()}.${k.getMonth()+1}.${k.getDate()} ${String(k.getHours()).padStart(2,'0')}:${String(k.getMinutes()).padStart(2,'0')}`; }
 
-  function slotLabel(iso) {
-    const d = new Date(iso);
-    const k = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);
-    return `${k.getMonth() + 1}월 ${k.getDate()}일 ${DAYS[k.getDay()]}요일 ${String(k.getHours()).padStart(2, '0')}시 기준`;
-  }
+  const state = { tab: 'rank', index: null, pos: 0, run: null, detailGroup: null, hidden: new Set(store.get('hiddenGroups', [])),
+                  config: null, sha: null, audit: null, open: new Set() };
+  const cache = {};
 
-  async function getJSON(url) {
-    const r = await fetch(url, { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
+  // ---------- 순위 탭 ----------
+  async function loadIndex(keepPos) {
+    const idx = await getJSON('data/index.json');
+    const curId = state.index && state.index.runs[state.pos] && state.index.runs[state.pos].id;
+    state.index = idx;
+    if (!idx.runs || !idx.runs.length) throw new Error('no runs');
+    let pos = 0;
+    if (keepPos && curId) { const i = idx.runs.findIndex(r => r.id === curId); if (i >= 0) pos = i; }
+    await loadRun(pos);
   }
 
   async function loadRun(pos) {
@@ -131,21 +205,21 @@
     $('datelabel').textContent = slotLabel(meta.slot);
     $('prev').disabled = pos >= state.index.runs.length - 1;
     $('next').disabled = pos <= 0;
-    render();
+    if (state.tab === 'rank') renderRank();
   }
 
   function cell(item) {
     if (!item) return '<td class="other"></td>';
     const cls = item.m === 'post' ? 'post' : item.m === 'blog' ? 'blog' : 'other';
     const name = (item.m === 'post' ? '(체)' : '') + item.b;
-    const tip = [item.t, item.d ? `발행 ${item.d}` : '', item.l ? `추적: ${item.l}` : ''].filter(Boolean).join('\n');
+    const tip = [item.t, item.d ? `발행 ${item.d}` : '', item.l ? `추적: ${item.l}` : '', '게시글 열기'].filter(Boolean).join('\n');
     return `<td class="${cls}"><a href="${esc(item.u)}" target="_blank" rel="noopener" title="${esc(tip)}">` +
       `<span class="id">${esc(name)}</span>${item.n ? '<span class="new">new</span>' : ''}</a></td>`;
   }
 
-  function table(keywords, caption, detail) {
+  function rankTable(keywords, caption, detail) {
     const ranks = state.run.ranks;
-    let h = `<div class="scroll${detail ? ' detail' : ''}"><table${detail ? ' class="dt"' : ''} aria-label="${esc(caption)}"><thead><tr><th class="rk">구분</th>`;
+    let h = `<div class="scroll${detail ? ' detail' : ''}"><table class="rank${detail ? ' dt' : ''}" aria-label="${esc(caption)}"><thead><tr><th class="rk">구분</th>`;
     for (const k of keywords) h += `<th title="${esc(k.text)}"><a href="${searchUrl(k.text)}" target="_blank" rel="noopener" aria-label="네이버 블로그에서 '${esc(k.text)}' 검색">${esc(k.text)}</a></th>`;
     h += '</tr></thead><tbody>';
     for (let r = 1; r <= 9; r++) {
@@ -159,17 +233,16 @@
   const legend = '<div class="legend"><span><i style="background:var(--green-bg)"></i>블로그 ID 일치</span>' +
     '<span><i style="background:var(--pink-bg)"></i>키워드 링크 일치</span><span><i style="background:#fff"></i>그 외</span></div>';
 
-  function render() {
-    const run = state.run;
-    const box = $('content');
+  function renderRank() {
+    const run = state.run, box = $('content');
+    if (!run) return;
     if (state.detailGroup != null) {
       const g = run.groups.find(x => x.id === state.detailGroup);
       if (g) {
-        box.innerHTML = `<button class="back" id="back">‹ 전체 순위</button>` +
-          `<div class="ghead"><h2>${esc(g.name)} · 세부 키워드</h2></div>` +
+        box.innerHTML = `<button class="back" id="back">‹ 전체 순위</button><div class="ghead"><h2>${esc(g.name)} · 세부 키워드</h2></div>` +
           `<div class="ghead"><span class="hint" style="margin-left:0">셀을 클릭하면 해당 글로 이동합니다</span></div>` +
-          (g.detailKeywords.length ? table(g.detailKeywords, `${g.name} 세부 키워드 순위`, true) : '<div class="empty">세부 키워드가 없습니다.</div>') + legend;
-        $('back').onclick = () => { state.detailGroup = null; render(); window.scrollTo(0, 0); };
+          (g.detailKeywords.length ? rankTable(g.detailKeywords, `${g.name} 세부 키워드 순위`, true) : '<div class="empty">세부 키워드가 없습니다.</div>') + legend;
+        $('back').onclick = () => { state.detailGroup = null; renderRank(); window.scrollTo(0, 0); };
         return;
       }
       state.detailGroup = null;
@@ -179,35 +252,338 @@
       if (state.hidden.has(String(g.id)) || !g.keywords.length) continue;
       h += `<section class="group"><div class="ghead"><h2>${esc(g.name)}</h2>` +
         (g.detailKeywords.length ? `<button class="pill" data-detail="${g.id}" aria-label="${esc(g.name)} 세부 키워드 보기">세부 키워드</button>` : '') +
-        `<span class="hint">셀을 클릭하면 해당 글로 이동합니다</span></div>${table(g.keywords, `${g.name} 일반 키워드 순위`, false)}</section>`;
+        `<span class="hint">셀을 클릭하면 해당 글로 이동합니다</span></div>${rankTable(g.keywords, `${g.name} 일반 키워드 순위`, false)}</section>`;
     }
     box.innerHTML = (h || '<div class="empty">표시할 지점이 없습니다.</div>') + legend;
-    box.querySelectorAll('[data-detail]').forEach(b => b.onclick = () => { state.detailGroup = Number(b.dataset.detail); render(); window.scrollTo(0, 0); });
+    box.querySelectorAll('[data-detail]').forEach(b => b.onclick = () => { state.detailGroup = Number(b.dataset.detail); renderRank(); window.scrollTo(0, 0); });
   }
 
   function openHide() {
-    const list = $('glist');
-    list.innerHTML = state.run.groups.map(g =>
-      `<label>${esc(g.name)}<input type="checkbox" data-g="${g.id}" ${state.hidden.has(String(g.id)) ? '' : 'checked'}></label>`).join('');
-    list.querySelectorAll('input').forEach(i => i.onchange = () => {
-      i.checked ? state.hidden.delete(i.dataset.g) : state.hidden.add(i.dataset.g); saveHidden(); render();
+    const groups = (state.run && state.run.groups) || (state.config && state.config.groups) || [];
+    $('glist').innerHTML = groups.map(g => `<label>${esc(g.name)}<input type="checkbox" data-g="${g.id}" ${state.hidden.has(String(g.id)) ? '' : 'checked'}></label>`).join('');
+    $('glist').querySelectorAll('input').forEach(i => i.onchange = () => {
+      i.checked ? state.hidden.delete(i.dataset.g) : state.hidden.add(i.dataset.g); store.set('hiddenGroups', [...state.hidden]); renderRank();
     });
     $('hidedlg').showModal();
   }
 
+  // ---------- 관리 탭: GitHub 저장소의 config.json 을 읽고 씁니다 ----------
+  const token = () => store.get('ghToken', '');
+  const authHeaders = () => token() ? { Authorization: `Bearer ${token()}` } : {};
+  const b64decode = (s) => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+  const b64encode = (s) => btoa(unescape(encodeURIComponent(s)));
+
+  async function loadConfig() {
+    const r = await fetch(`${API}/contents/config.json?ref=main&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github+json', ...authHeaders() }, cache: 'no-store' });
+    if (r.status === 401) { store.del('ghToken'); return loadConfig(); }
+    if (!r.ok) throw new Error('config ' + r.status);
+    const j = await r.json();
+    state.config = JSON.parse(b64decode(j.content));
+    state.sha = j.sha;
+  }
+
+  async function loadAudit() {
+    try {
+      const r = await fetch(`${API}/commits?path=config.json&per_page=30&t=${Date.now()}`, { headers: { Accept: 'application/vnd.github+json', ...authHeaders() }, cache: 'no-store' });
+      state.audit = r.ok ? await r.json() : [];
+    } catch (e) { state.audit = []; }
+  }
+
+  async function saveConfig(message, mutate) {
+    // 최신본에 변경을 적용해 저장합니다(다른 기기에서 먼저 저장했을 때도 안전하게).
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await loadConfig();
+      const draft = JSON.parse(JSON.stringify(state.config));
+      const err = mutate(draft);
+      if (err) throw new Error(err);
+      const body = { message, sha: state.sha, branch: 'main', content: b64encode(JSON.stringify(draft, null, 1) + '\n') };
+      const r = await fetch(`${API}/contents/config.json`, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(body) });
+      if (r.ok) { const j = await r.json(); state.config = draft; state.sha = j.content.sha; loadAudit().then(() => state.tab === 'admin' && renderAdmin()); return; }
+      if (r.status === 409 || r.status === 422) continue;
+      if (r.status === 401 || r.status === 403 || r.status === 404) throw new Error('편집 권한이 없습니다. 편집 권한 인증을 다시 해 주세요.');
+      throw new Error('저장하지 못했습니다 (' + r.status + ')');
+    }
+    throw new Error('다른 곳에서 동시에 수정되어 저장하지 못했습니다. 다시 시도해 주세요.');
+  }
+
+  // 범용 입력 창
+  function form({ title, desc = '', fields = [], ok = '저장', danger = false, onSubmit }) {
+    $('ftitle').textContent = title; $('fdesc').innerHTML = desc; $('ferr').textContent = '';
+    $('fok').textContent = ok; $('fok').className = 'btn' + (danger ? ' danger' : '');
+    $('ffields').innerHTML = fields.map(f => `<label class="f" for="f_${f.name}">${esc(f.label)}</label>` +
+      (f.type === 'textarea' ? `<textarea id="f_${f.name}" placeholder="${esc(f.placeholder || '')}">${esc(f.value || '')}</textarea>`
+       : f.type === 'select' ? `<select id="f_${f.name}">${f.options.map(o => `<option value="${esc(o.value)}" ${o.value == f.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`
+       : `<input id="f_${f.name}" type="${f.type || 'text'}" value="${esc(f.value || '')}" placeholder="${esc(f.placeholder || '')}" autocomplete="off">`)).join('');
+    const dlg = $('formdlg');
+    $('fcancel').onclick = () => dlg.close();
+    $('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const values = Object.fromEntries(fields.map(f => [f.name, $('f_' + f.name).value.trim()]));
+      $('fok').disabled = true; $('ferr').textContent = '';
+      try { await onSubmit(values); dlg.close(); }
+      catch (err) { $('ferr').textContent = err.message || String(err); }
+      finally { $('fok').disabled = false; }
+    };
+    dlg.showModal();
+    const first = $('ffields').querySelector('input,textarea,select'); if (first) first.focus();
+  }
+
+  function requireEdit(fn) {
+    if (token()) return fn();
+    form({
+      title: '편집 권한 인증',
+      desc: '추가, 수정, 삭제하려면 이 저장소에 쓸 수 있는 GitHub 토큰이 필요합니다. 인증한 기기에서는 이후에도 계속 편집할 수 있습니다.<br>' +
+        `<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">토큰 만들기</a>: Repository access → Only select repositories → <b>${esc(REPO)}</b>, Permissions → Contents → <b>Read and write</b>`,
+      fields: [{ name: 'tok', label: 'GitHub 토큰', type: 'password', placeholder: 'github_pat_…' }],
+      ok: '인증',
+      onSubmit: async ({ tok }) => {
+        if (!tok) throw new Error('토큰을 입력해 주세요.');
+        const r = await fetch(API, { headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${tok}` } });
+        const j = r.ok ? await r.json() : null;
+        if (!j || !(j.permissions && j.permissions.push)) throw new Error('이 토큰으로는 저장소를 수정할 수 없습니다.');
+        store.set('ghToken', tok); toast('이 기기에서 편집이 허용되었습니다.'); renderAdmin(); setTimeout(fn, 50);
+      },
+    });
+  }
+
+  const nextKeywordId = (c) => 1 + Math.max(0, ...c.groups.flatMap(g => [...g.keywords, ...g.detailKeywords].map(k => k.id)));
+  const nextGroupId = (c) => 1 + Math.max(0, ...c.groups.map(g => g.id));
+  const blogOf = (url) => { const m = /blog\.naver\.com\/([^/?#]+)/i.exec(url || ''); return m ? m[1] : url; };
+  function normPost(url) {
+    try { const u = new URL(url.trim()); const host = u.hostname.replace(/^(www|m)\./, '');
+      if (host !== 'blog.naver.com') return url.trim();
+      const p = u.pathname.split('/').filter(Boolean);
+      if (p.length === 2 && /^\d+$/.test(p[1])) return `https://blog.naver.com/${p[0]}/${p[1]}`;
+      const id = u.searchParams.get('blogId'), no = u.searchParams.get('logNo');
+      if (id && no) return `https://blog.naver.com/${id}/${no}`;
+    } catch (e) {}
+    return url.trim();
+  }
+  const splitWords = (s) => s.split(/[\n,]/).map(x => x.trim()).filter(Boolean);
+
+  // --- 블로그 아이디 ---
+  function blogForm(item) {
+    requireEdit(() => form({
+      title: item ? '블로그 아이디 수정' : '블로그 아이디 추가',
+      fields: [
+        { name: 'id', label: '블로그 아이디', value: item && item.id, placeholder: '예: wontae123' },
+        { name: 'name', label: '블로그명', value: item && item.name },
+        { name: 'owner', label: '담당', value: item && item.owner },
+      ],
+      ok: item ? '수정' : '추가',
+      onSubmit: async (v) => {
+        const id = v.id.replace(/^https?:\/\/(m\.)?blog\.naver\.com\//i, '').split(/[/?#]/)[0];
+        if (!id) throw new Error('블로그 아이디를 입력해 주세요.');
+        await saveConfig(item ? `블로그 아이디 수정: ${id}` : `블로그 아이디 추가: ${id}`, (c) => {
+          const dup = c.blogIds.find(b => b.id.toLowerCase() === id.toLowerCase() && (!item || b.id !== item.id));
+          if (dup) return '이미 등록된 블로그 아이디입니다.';
+          const row = { id, name: v.name, owner: v.owner };
+          if (item) { const i = c.blogIds.findIndex(b => b.id === item.id); if (i < 0) return '이미 삭제된 항목입니다.'; c.blogIds[i] = row; }
+          else c.blogIds.push(row);
+        });
+        toast(item ? '수정되었습니다.' : '추가되었습니다.'); renderAdmin();
+      },
+    }));
+  }
+  function blogDelete(item) {
+    requireEdit(() => form({ title: '블로그 아이디 삭제', desc: `<b>${esc(item.id)}</b>를 추적 대상에서 삭제할까요?`, ok: '삭제', danger: true,
+      onSubmit: async () => { await saveConfig(`블로그 아이디 삭제: ${item.id}`, (c) => { c.blogIds = c.blogIds.filter(b => b.id !== item.id); }); toast('추적 대상이 삭제되었습니다.'); renderAdmin(); } }));
+  }
+
+  // --- 체험단 글 링크 ---
+  function postForm(item) {
+    requireEdit(() => form({
+      title: item ? '체험단 글 링크 수정' : '체험단 글 링크 추가',
+      desc: item ? '' : '여러 개를 한 번에 추가하려면 한 줄에 하나씩 입력하세요.',
+      fields: item ? [{ name: 'url', label: '글 링크', value: item.url }, { name: 'note', label: '메모', value: item.note, placeholder: '예: 체험단 박소영' }]
+                   : [{ name: 'url', label: '글 링크', type: 'textarea', placeholder: 'https://blog.naver.com/아이디/글번호' }, { name: 'note', label: '메모(선택)', placeholder: '예: 체험단 박소영' }],
+      ok: item ? '수정' : '추가',
+      onSubmit: async (v) => {
+        const urls = splitWords(v.url).map(normPost).filter(u => /^https:\/\/blog\.naver\.com\/[^/]+\/\d+$/.test(u));
+        if (!urls.length) throw new Error('blog.naver.com/아이디/글번호 형식의 링크를 입력해 주세요.');
+        await saveConfig(item ? `체험단 글 링크 수정: ${urls[0]}` : `체험단 글 링크 추가: ${urls.join(', ')}`, (c) => {
+          if (item) { const i = c.postLinks.findIndex(p => p.url === item.url); if (i < 0) return '이미 삭제된 항목입니다.'; c.postLinks[i] = { url: urls[0], note: v.note }; }
+          else for (const u of urls) if (!c.postLinks.some(p => p.url === u)) c.postLinks.push({ url: u, note: v.note });
+        });
+        toast(item ? '수정되었습니다.' : '추가되었습니다.'); renderAdmin();
+      },
+    }));
+  }
+  function postDelete(item) {
+    requireEdit(() => form({ title: '체험단 글 링크 삭제', desc: `${esc(item.url)}<br>이 링크를 삭제할까요?`, ok: '삭제', danger: true,
+      onSubmit: async () => { await saveConfig(`체험단 글 링크 삭제: ${item.url}`, (c) => { c.postLinks = c.postLinks.filter(p => p.url !== item.url); }); toast('추적 대상이 삭제되었습니다.'); renderAdmin(); } }));
+  }
+
+  // --- 지점·키워드 ---
+  const groupOptions = () => state.config.groups.map(g => ({ value: g.id, label: g.name }));
+  function groupForm(group) {
+    requireEdit(() => form({
+      title: group ? '지점 수정' : '지점 추가', fields: [{ name: 'name', label: '지점 이름', value: group && group.name, placeholder: '예: 망원' }], ok: group ? '수정' : '추가',
+      onSubmit: async ({ name }) => {
+        if (!name) throw new Error('지점 이름을 입력해 주세요.');
+        await saveConfig(group ? `지점 수정: ${group.name} → ${name}` : `지점 추가: ${name}`, (c) => {
+          if (group) { const g = c.groups.find(x => x.id === group.id); if (!g) return '이미 삭제된 지점입니다.'; g.name = name; }
+          else c.groups.push({ id: nextGroupId(c), name, keywords: [], detailKeywords: [] });
+        });
+        toast(group ? '지점이 수정되었습니다.' : '새 키워드 군이 추가되었습니다.'); renderAdmin();
+      },
+    }));
+  }
+  function groupDelete(group) {
+    requireEdit(() => form({ title: '지점 삭제', desc: `<b>${esc(group.name)}</b> 지점과 소속 키워드 ${group.keywords.length + group.detailKeywords.length}개를 삭제할까요? 지난 순위 기록은 그대로 남습니다.`, ok: '삭제', danger: true,
+      onSubmit: async () => { await saveConfig(`지점 삭제: ${group.name}`, (c) => { c.groups = c.groups.filter(g => g.id !== group.id); }); toast('지점과 소속 키워드가 삭제되었습니다.'); renderAdmin(); } }));
+  }
+  function keywordAdd(groupId, detail) {
+    requireEdit(() => form({
+      title: detail ? '세부 키워드 추가' : '키워드 추가', desc: '여러 개를 한 번에 추가하려면 줄바꿈이나 쉼표로 구분하세요.',
+      fields: [{ name: 'g', label: '지점', type: 'select', options: groupOptions(), value: groupId ?? (state.config.groups[0] || {}).id },
+               { name: 'words', label: detail ? '세부 키워드' : '키워드', type: 'textarea', placeholder: '예: 망원동 pt' }],
+      ok: '추가',
+      onSubmit: async ({ g, words }) => {
+        const list = splitWords(words);
+        if (!list.length) throw new Error('키워드를 입력해 주세요.');
+        let added = 0;
+        await saveConfig(`${detail ? '세부 키워드' : '키워드'} 추가: ${list.join(', ')}`, (c) => {
+          const grp = c.groups.find(x => String(x.id) === String(g)); if (!grp) return '지점을 찾을 수 없습니다.';
+          const target = detail ? grp.detailKeywords : grp.keywords;
+          const existing = new Set([...grp.keywords, ...grp.detailKeywords].map(k => k.text));
+          for (const t of list) if (!existing.has(t)) { target.push({ id: nextKeywordId(c), text: t }); existing.add(t); added++; }
+          if (!added) return '이미 등록된 키워드입니다.';
+        });
+        toast(`키워드 ${added}개가 추가되었습니다.`); renderAdmin();
+      },
+    }));
+  }
+  function keywordEdit(group, kw, detail) {
+    requireEdit(() => form({
+      title: '키워드 수정', desc: '키워드 문구를 바꾸면 지난 순위 기록과는 다른 키워드로 이어집니다.',
+      fields: [{ name: 'text', label: '키워드', value: kw.text }, { name: 'kind', label: '구분', type: 'select', value: detail ? 'd' : 'n', options: [{ value: 'n', label: '일반 키워드' }, { value: 'd', label: '세부 키워드' }] }],
+      ok: '수정',
+      onSubmit: async ({ text, kind }) => {
+        if (!text) throw new Error('키워드를 입력해 주세요.');
+        await saveConfig(`키워드 수정: ${kw.text} → ${text}`, (c) => {
+          const grp = c.groups.find(x => x.id === group.id); if (!grp) return '지점을 찾을 수 없습니다.';
+          const all = [...grp.keywords, ...grp.detailKeywords];
+          const k = all.find(x => x.id === kw.id); if (!k) return '이미 삭제된 키워드입니다.';
+          const changedText = k.text !== text;
+          grp.keywords = grp.keywords.filter(x => x.id !== kw.id); grp.detailKeywords = grp.detailKeywords.filter(x => x.id !== kw.id);
+          const row = { id: changedText ? nextKeywordId(c) : k.id, text };
+          (kind === 'd' ? grp.detailKeywords : grp.keywords).push(row);
+        });
+        toast('키워드가 수정되었습니다.'); renderAdmin();
+      },
+    }));
+  }
+  function keywordDelete(group, kw) {
+    requireEdit(() => form({ title: '키워드 삭제', desc: `<b>${esc(kw.text)}</b>를 삭제할까요? 지난 순위 기록은 그대로 남습니다.`, ok: '삭제', danger: true,
+      onSubmit: async () => { await saveConfig(`키워드 삭제: ${kw.text}`, (c) => { const g = c.groups.find(x => x.id === group.id); if (g) { g.keywords = g.keywords.filter(k => k.id !== kw.id); g.detailKeywords = g.detailKeywords.filter(k => k.id !== kw.id); } }); toast('키워드가 삭제되었습니다.'); renderAdmin(); } }));
+  }
+
+  function renderAdmin() {
+    const box = $('content');
+    const c = state.config;
+    if (!c) { box.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+    const unlocked = !!token();
+    let h = `<div class="lock ${unlocked ? 'ok' : ''}">${unlocked ? '✓ 이 기기에서 편집이 허용되었습니다.' : '🔒 보기 전용입니다. 추가·수정·삭제를 누르면 편집 권한을 확인합니다.'}` +
+      (unlocked ? ' <button class="op" id="logout" style="font-size:11px">이 기기 편집 해제</button>' : '') + '</div>';
+
+    // 블로그 아이디
+    h += `<div class="card"><div class="chead"><h3>블로그 아이디</h3><button class="btn" id="addBlog">추가</button></div><div class="cbody">` +
+      (c.blogIds.length ? `<table class="list"><thead><tr><th>아이디</th><th>블로그명</th><th>담당</th><th style="text-align:right">관리</th></tr></thead><tbody>` +
+        c.blogIds.map((b, i) => [b, i]).sort((x, y) => (x[0].owner || '').localeCompare(y[0].owner || '', 'ko') || x[0].id.localeCompare(y[0].id)).map(([b, i]) => `<tr><td class="idc"><a href="https://blog.naver.com/${esc(b.id)}" target="_blank" rel="noopener">${esc(b.id)}</a></td><td>${esc(b.name)}</td><td class="muted">${esc(b.owner)}</td>` +
+          `<td class="ops"><button class="op" data-eb="${i}" aria-label="${esc(b.id)} 수정">✎</button><button class="op x" data-db="${i}" aria-label="${esc(b.id)} 삭제">×</button></td></tr>`).join('') + '</tbody></table>'
+        : '<div class="empty">등록된 블로그 아이디가 없습니다.</div>') + '</div></div>';
+
+    // 체험단 글 링크 (블로그별로 묶음)
+    const byBlog = new Map();
+    c.postLinks.forEach((p, i) => { const k = blogOf(p.url); if (!byBlog.has(k)) byBlog.set(k, []); byBlog.get(k).push({ ...p, i }); });
+    h += `<div class="card"><div class="chead"><h3>체험단 글 링크</h3><button class="btn" id="addPost">추가</button></div><div class="cbody">`;
+    if (!c.postLinks.length) h += '<div class="empty">등록된 글 링크가 없습니다.</div>';
+    for (const [blog, rows] of [...byBlog.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const row = (p) => `<div class="linkrow${rows.length > 1 ? ' sub' : ''}"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a>${p.note ? `<span class="note">${esc(p.note)}</span>` : ''}` +
+        `<span class="spacer"></span><button class="op" data-ep="${p.i}" aria-label="링크 수정">✎</button><button class="op x" data-dp="${p.i}" aria-label="링크 삭제">×</button></div>`;
+      if (rows.length === 1) { h += `<div class="linkgroup">${row(rows[0])}</div>`; continue; }
+      const open = state.open.has(blog);
+      h += `<div class="linkgroup"><div class="linkrow"><button class="toggle" data-tg="${esc(blog)}" aria-expanded="${open}">${open ? '▾' : '▸'}</button>` +
+        `<a href="https://blog.naver.com/${esc(blog)}" target="_blank" rel="noopener">https://blog.naver.com/${esc(blog)}/*</a><span class="cnt">글 ${rows.length}개</span></div>` +
+        (open ? rows.map(row).join('') : '') + '</div>';
+    }
+    h += '</div></div>';
+
+    // 키워드 목록
+    h += `<div class="card"><div class="chead"><h3>키워드 목록</h3><div class="btns"><button class="btn sec" id="addGroup">지점 추가</button><button class="btn sec" id="addKw">키워드 추가</button><button class="btn" id="addDk">세부 키워드 추가</button></div></div><div class="cbody">`;
+    if (!c.groups.length) h += '<div class="empty">등록된 지점이 없습니다.</div>';
+    c.groups.forEach((g, gi) => {
+      const chips = (list, detail) => list.length ? `<div class="chips">${list.map(k => `<span class="chip">${esc(k.text)}<button class="op" data-ek="${gi}:${k.id}:${detail ? 1 : 0}" aria-label="${esc(k.text)} 수정">✎</button><button class="op x" data-dk="${gi}:${k.id}" aria-label="${esc(k.text)} 삭제">×</button></span>`).join('')}</div>` : '<div class="empty" style="padding:8px 0">등록된 키워드가 없습니다.</div>';
+      h += `<div class="kgroup"><div class="khead"><b>${esc(g.name)}</b><span class="cnt">${g.keywords.length + g.detailKeywords.length}개</span><span class="spacer"></span>` +
+        `<button class="op" data-eg="${gi}" aria-label="${esc(g.name)} 지점 수정">✎</button><button class="op x" data-dg="${gi}" aria-label="${esc(g.name)} 지점 삭제">×</button></div>` +
+        `<div class="ksec"><div class="kt"><span>일반 키워드 · ${g.keywords.length}개</span><button class="pill" data-ak="${g.id}:0">키워드 추가</button></div>${chips(g.keywords, false)}</div>` +
+        `<div class="ksec" style="border-top:1px solid var(--line)"><div class="kt"><span>세부 키워드 · ${g.detailKeywords.length}개</span><button class="pill" data-ak="${g.id}:1">세부 키워드 추가</button></div>${chips(g.detailKeywords, true)}</div></div>`;
+    });
+    h += '<p class="muted" style="font-size:10.5px;padding:0 14px">변경한 키워드와 아이디는 다음 수집(06시·18시)부터 순위에 반영됩니다.</p></div></div>';
+
+    // 수정 이력
+    h += `<div class="card"><div class="chead"><h3>수정 이력</h3></div><div class="cbody">` +
+      (state.audit == null ? '<div class="empty">수정 이력을 불러오는 중입니다.</div>'
+        : state.audit.length ? `<table class="list audit"><thead><tr><th style="width:130px">수정 일시</th><th>내용</th></tr></thead><tbody>` +
+          state.audit.map(a => `<tr><td class="muted">${esc(timeLabel(a.commit.author.date))}</td><td><a href="${esc(a.html_url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(a.commit.message.split('\n')[0])}</a></td></tr>`).join('') + '</tbody></table>'
+        : '<div class="empty">아직 기록된 수정 이력이 없습니다.</div>') + '</div></div>';
+
+    box.innerHTML = h;
+    const on = (sel, fn) => box.querySelectorAll(sel).forEach(el => el.onclick = () => fn(el));
+    if ($('logout')) $('logout').onclick = () => { store.del('ghToken'); toast('이 기기의 편집 권한을 해제했습니다.'); renderAdmin(); };
+    $('addBlog').onclick = () => blogForm(null);
+    $('addPost').onclick = () => postForm(null);
+    $('addGroup').onclick = () => groupForm(null);
+    $('addKw').onclick = () => keywordAdd(null, false);
+    $('addDk').onclick = () => keywordAdd(null, true);
+    on('[data-eb]', el => blogForm(c.blogIds[+el.dataset.eb]));
+    on('[data-db]', el => blogDelete(c.blogIds[+el.dataset.db]));
+    on('[data-ep]', el => postForm(c.postLinks[+el.dataset.ep]));
+    on('[data-dp]', el => postDelete(c.postLinks[+el.dataset.dp]));
+    on('[data-tg]', el => { const k = el.dataset.tg; state.open.has(k) ? state.open.delete(k) : state.open.add(k); renderAdmin(); });
+    on('[data-eg]', el => groupForm(c.groups[+el.dataset.eg]));
+    on('[data-dg]', el => groupDelete(c.groups[+el.dataset.dg]));
+    on('[data-ak]', el => { const [g, d] = el.dataset.ak.split(':'); keywordAdd(+g, d === '1'); });
+    on('[data-ek]', el => { const [gi, id, d] = el.dataset.ek.split(':'); const g = c.groups[+gi]; const kw = [...g.keywords, ...g.detailKeywords].find(k => k.id === +id); keywordEdit(g, kw, d === '1'); });
+    on('[data-dk]', el => { const [gi, id] = el.dataset.dk.split(':'); const g = c.groups[+gi]; keywordDelete(g, [...g.keywords, ...g.detailKeywords].find(k => k.id === +id)); });
+  }
+
+  async function showAdmin() {
+    renderAdmin();
+    try { await Promise.all([loadConfig(), loadAudit()]); renderAdmin(); }
+    catch (e) { $('content').innerHTML = '<div class="empty">키워드 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>'; }
+  }
+
+  // ---------- 탭·버튼 ----------
+  function setTab(t) {
+    state.tab = t;
+    $('tab-rank').classList.toggle('on', t === 'rank'); $('tab-admin').classList.toggle('on', t === 'admin');
+    $('daterow').style.display = t === 'rank' ? '' : 'none';
+    $('foot').style.display = t === 'rank' ? '' : 'none';
+    if (t === 'rank') renderRank(); else showAdmin();
+  }
+  $('tab-rank').onclick = () => setTab('rank');
+  $('tab-admin').onclick = () => setTab('admin');
   $('prev').onclick = () => loadRun(state.pos + 1);
   $('next').onclick = () => loadRun(state.pos - 1);
   $('hidebtn').onclick = openHide;
   $('closedlg').onclick = () => $('hidedlg').close();
-  $('showall').onclick = () => { state.hidden.clear(); saveHidden(); openHide(); render(); };
+  $('showall').onclick = () => { state.hidden.clear(); store.set('hiddenGroups', []); openHide(); renderRank(); };
+  $('refresh').onclick = async () => {
+    try { if (state.tab === 'admin') await showAdmin(); else await loadIndex(true); toast('새로고침했습니다.'); }
+    catch (e) { toast('새로고침하지 못했습니다.'); }
+  };
 
-  getJSON('data/index.json').then(idx => {
-    state.index = idx;
-    if (!idx.runs || !idx.runs.length) throw new Error('no runs');
-    return loadRun(0);
-  }).catch(() => {
+  // 새 회차가 올라오면 자동으로 최신 순위를 보여줍니다(최신 회차를 보고 있을 때만).
+  setInterval(async () => {
+    if (document.hidden || state.tab !== 'rank' || state.pos !== 0) return;
+    try { const idx = await getJSON('data/index.json'); if (idx.runs && idx.runs[0] && state.index && idx.runs[0].id !== state.index.runs[0].id) { await loadIndex(false); toast('새 순위가 업데이트되었습니다.'); } } catch (e) {}
+  }, 10 * 60 * 1000);
+
+  loadIndex(false).catch(() => {
     $('datelabel').textContent = '아직 수집된 회차가 없습니다';
-    $('content').innerHTML = '<div class="empty">첫 수집이 끝나면 여기에 순위가 표시됩니다.</div>';
+    if (state.tab === 'rank') $('content').innerHTML = '<div class="empty">첫 수집이 끝나면 여기에 순위가 표시됩니다.</div>';
   });
 })();
 </script>
