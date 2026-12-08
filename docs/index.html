@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로그 순위</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --line: #e2e8f0; --line-strong: #cbd5e1;
+    --text: #0f172a; --muted: #64748b; --faint: rgba(148,163,184,.25);
+    --green-bg: rgb(200,230,201); --green-fg: #022c22;
+    --pink-bg: rgb(255,205,210); --pink-fg: #4c0519;
+    --head: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased; }
+  header.top { background: #fff; border-bottom: 1px solid var(--line); }
+  header.top .inner { max-width: 856px; margin: 0 auto; padding: 12px 0; }
+  header.top h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.2px; }
+  main { max-width: 856px; margin: 16px auto 40px; padding: 0 0; }
+  .toolbar { background: #fff; border: 1px solid var(--line); border-radius: 8px 8px 0 0; padding: 12px 16px 10px; position: sticky; top: 0; z-index: 5; }
+  .tabs { display: inline-flex; background: #f1f5f9; border-radius: 8px; padding: 3px; gap: 2px; }
+  .tabs span { font-size: 11px; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
+  .tabs span.on { background: #fff; color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .daterow { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .navbtn { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line-strong); background: #fff; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; padding: 0; line-height: 1; }
+  .navbtn:disabled { opacity: .35; cursor: default; }
+  .datelabel { font-size: 15px; font-weight: 700; letter-spacing: -.2px; }
+  .auto { font-size: 10.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+  .spacer { flex: 1; }
+  .ghost { border: 1px solid var(--line-strong); background: #fff; border-radius: 6px; font-size: 11px; padding: 5px 9px; cursor: pointer; color: var(--text); font-family: inherit; }
+  .ghost:hover { background: #f8fafc; }
+  .content { background: #fff; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px; padding: 6px 16px 16px; }
+  .group { margin-top: 12px; }
+  .ghead { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .ghead h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  .pill { border: 1px solid var(--line-strong); border-radius: 999px; background: #fff; font-size: 10px; padding: 2px 8px; cursor: pointer; font-family: inherit; color: var(--text); }
+  .hint { margin-left: auto; font-size: 10px; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12px; }
+  .detail table { width: auto; }
+  th { background: var(--head); font-weight: 600; font-size: 11px; height: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line-strong); padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th a { color: inherit; text-decoration: none; }
+  th a:hover { text-decoration: underline; }
+  th.rk, td.rk { width: 38px; text-align: center; font-weight: 600; font-size: 11px; background: var(--head); }
+  .detail th:not(.rk), .detail td:not(.rk) { width: 112px; min-width: 112px; }
+  td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0; text-align: center; height: 32px; }
+  td a { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; padding: 6px 6px; color: inherit; text-decoration: none; }
+  td a:hover { opacity: .75; }
+  td.other { color: var(--faint); }
+  td.blog { background: var(--green-bg); color: var(--green-fg); font-weight: 700; }
+  td.post { background: var(--pink-bg); color: var(--pink-fg); font-weight: 700; }
+  .id { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+  .new { font-size: 9px; font-weight: 600; opacity: .7; letter-spacing: -.2px; }
+  .legend { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 14px; font-size: 10.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 16px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line-strong); }
+  .back { border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; padding: 4px 0; font-family: inherit; }
+  .empty { padding: 40px 0; text-align: center; color: var(--muted); font-size: 13px; }
+  footer { max-width: 856px; margin: 0 auto 30px; font-size: 10.5px; color: var(--muted); }
+  dialog { border: 0; border-radius: 10px; padding: 18px; width: 300px; box-shadow: 0 10px 40px rgba(15,23,42,.25); font-family: inherit; }
+  dialog::backdrop { background: rgba(15,23,42,.35); }
+  dialog h3 { margin: 0 0 4px; font-size: 14px; }
+  dialog p { margin: 0 0 12px; font-size: 11px; color: var(--muted); }
+  .glist { background: #f8fafc; border-radius: 8px; padding: 4px 10px; }
+  .glist label { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .glist label:last-child { border-bottom: 0; }
+  .glist input { accent-color: #059669; }
+  .dfoot { display: flex; justify-content: space-between; margin-top: 12px; }
+  .dark { background: #0f172a; color: #fff; border: 0; border-radius: 6px; font-size: 11px; padding: 6px 12px; cursor: pointer; font-family: inherit; }
+  @media (max-width: 880px) { header.top .inner, main, footer { padding-left: 10px; padding-right: 10px; } main table:not(.dt) { min-width: 760px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="inner"><h1>블로그 순위 : 바디컨설팅</h1></div></header>
+<main>
+  <div class="toolbar">
+    <div class="tabs"><span class="on">순위</span></div>
+    <div class="daterow">
+      <button class="navbtn" id="prev" aria-label="이전 회차">‹</button>
+      <span class="datelabel" id="datelabel">불러오는 중…</span>
+      <button class="navbtn" id="next" aria-label="다음 회차">›</button>
+      <span class="auto">🕒 매일 06, 18시 자동 업데이트</span>
+      <span class="spacer"></span>
+      <button class="ghost" id="hidebtn">👁‍🗨 지점 숨기기</button>
+    </div>
+  </div>
+  <div class="content" id="content"><div class="empty">불러오는 중…</div></div>
+</main>
+<footer>순위는 로그인하지 않은 상태의 네이버 블로그 검색 결과 1~9위입니다. 'new'는 직전 회차에 없던 글입니다.</footer>
+
+<dialog id="hidedlg">
+  <h3>지점 숨기기</h3>
+  <p>이 기기에서만 지점을 숨기거나 다시 표시할 수 있습니다.</p>
+  <div class="glist" id="glist"></div>
+  <div class="dfoot"><button class="ghost" id="showall">전체 표시</button><button class="dark" id="closedlg">닫기</button></div>
+</dialog>
+
+<script>
+(() => {
+  const state = { index: null, pos: 0, run: null, detailGroup: null, hidden: new Set() };
+  const cache = {};
+  const $ = (id) => document.getElementById(id);
+  const DAYS = ['일','월','화','수','목','금','토'];
+
+  try { state.hidden = new Set(JSON.parse(localStorage.getItem('hiddenGroups') || '[]')); } catch (e) {}
+  const saveHidden = () => { try { localStorage.setItem('hiddenGroups', JSON.stringify([...state.hidden])); } catch (e) {} };
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const searchUrl = (q) => 'https://search.naver.com/search.naver?ssc=tab.blog.all&query=' + encodeURIComponent(q);
+
+  function slotLabel(iso) {
+    const d = new Date(iso);
+    const k = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);
+    return `${k.getMonth() + 1}월 ${k.getDate()}일 ${DAYS[k.getDay()]}요일 ${String(k.getHours()).padStart(2, '0')}시 기준`;
+  }
+
+  async function getJSON(url) {
+    const r = await fetch(url, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+
+  async function loadRun(pos) {
+    const meta = state.index.runs[pos];
+    if (!cache[meta.id]) cache[meta.id] = await getJSON(`data/runs/${meta.id}.json`);
+    state.pos = pos; state.run = cache[meta.id];
+    $('datelabel').textContent = slotLabel(meta.slot);
+    $('prev').disabled = pos >= state.index.runs.length - 1;
+    $('next').disabled = pos <= 0;
+    render();
+  }
+
+  function cell(item) {
+    if (!item) return '<td class="other"></td>';
+    const cls = item.m === 'post' ? 'post' : item.m === 'blog' ? 'blog' : 'other';
+    const name = (item.m === 'post' ? '(체)' : '') + item.b;
+    const tip = [item.t, item.d ? `발행 ${item.d}` : '', item.l ? `추적: ${item.l}` : ''].filter(Boolean).join('\n');
+    return `<td class="${cls}"><a href="${esc(item.u)}" target="_blank" rel="noopener" title="${esc(tip)}">` +
+      `<span class="id">${esc(name)}</span>${item.n ? '<span class="new">new</span>' : ''}</a></td>`;
+  }
+
+  function table(keywords, caption, detail) {
+    const ranks = state.run.ranks;
+    let h = `<div class="scroll${detail ? ' detail' : ''}"><table${detail ? ' class="dt"' : ''} aria-label="${esc(caption)}"><thead><tr><th class="rk">구분</th>`;
+    for (const k of keywords) h += `<th title="${esc(k.text)}"><a href="${searchUrl(k.text)}" target="_blank" rel="noopener" aria-label="네이버 블로그에서 '${esc(k.text)}' 검색">${esc(k.text)}</a></th>`;
+    h += '</tr></thead><tbody>';
+    for (let r = 1; r <= 9; r++) {
+      h += `<tr><td class="rk">${r}위</td>`;
+      for (const k of keywords) h += cell((ranks[k.id] || []).find(x => x.r === r));
+      h += '</tr>';
+    }
+    return h + '</tbody></table></div>';
+  }
+
+  const legend = '<div class="legend"><span><i style="background:var(--green-bg)"></i>블로그 ID 일치</span>' +
+    '<span><i style="background:var(--pink-bg)"></i>키워드 링크 일치</span><span><i style="background:#fff"></i>그 외</span></div>';
+
+  function render() {
+    const run = state.run;
+    const box = $('content');
+    if (state.detailGroup != null) {
+      const g = run.groups.find(x => x.id === state.detailGroup);
+      if (g) {
+        box.innerHTML = `<button class="back" id="back">‹ 전체 순위</button>` +
+          `<div class="ghead"><h2>${esc(g.name)} · 세부 키워드</h2></div>` +
+          `<div class="ghead"><span class="hint" style="margin-left:0">셀을 클릭하면 해당 글로 이동합니다</span></div>` +
+          (g.detailKeywords.length ? table(g.detailKeywords, `${g.name} 세부 키워드 순위`, true) : '<div class="empty">세부 키워드가 없습니다.</div>') + legend;
+        $('back').onclick = () => { state.detailGroup = null; render(); window.scrollTo(0, 0); };
+        return;
+      }
+      state.detailGroup = null;
+    }
+    let h = '';
+    for (const g of run.groups) {
+      if (state.hidden.has(String(g.id)) || !g.keywords.length) continue;
+      h += `<section class="group"><div class="ghead"><h2>${esc(g.name)}</h2>` +
+        (g.detailKeywords.length ? `<button class="pill" data-detail="${g.id}" aria-label="${esc(g.name)} 세부 키워드 보기">세부 키워드</button>` : '') +
+        `<span class="hint">셀을 클릭하면 해당 글로 이동합니다</span></div>${table(g.keywords, `${g.name} 일반 키워드 순위`, false)}</section>`;
+    }
+    box.innerHTML = (h || '<div class="empty">표시할 지점이 없습니다.</div>') + legend;
+    box.querySelectorAll('[data-detail]').forEach(b => b.onclick = () => { state.detailGroup = Number(b.dataset.detail); render(); window.scrollTo(0, 0); });
+  }
+
+  function openHide() {
+    const list = $('glist');
+    list.innerHTML = state.run.groups.map(g =>
+      `<label>${esc(g.name)}<input type="checkbox" data-g="${g.id}" ${state.hidden.has(String(g.id)) ? '' : 'checked'}></label>`).join('');
+    list.querySelectorAll('input').forEach(i => i.onchange = () => {
+      i.checked ? state.hidden.delete(i.dataset.g) : state.hidden.add(i.dataset.g); saveHidden(); render();
+    });
+    $('hidedlg').showModal();
+  }
+
+  $('prev').onclick = () => loadRun(state.pos + 1);
+  $('next').onclick = () => loadRun(state.pos - 1);
+  $('hidebtn').onclick = openHide;
+  $('closedlg').onclick = () => $('hidedlg').close();
+  $('showall').onclick = () => { state.hidden.clear(); saveHidden(); openHide(); render(); };
+
+  getJSON('data/index.json').then(idx => {
+    state.index = idx;
+    if (!idx.runs || !idx.runs.length) throw new Error('no runs');
+    return loadRun(0);
+  }).catch(() => {
+    $('datelabel').textContent = '아직 수집된 회차가 없습니다';
+    $('content').innerHTML = '<div class="empty">첫 수집이 끝나면 여기에 순위가 표시됩니다.</div>';
+  });
+})();
+</script>
+</body>
+</html>
