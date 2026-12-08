@@ -1,0 +1,52 @@
+name: Copy icons from old site (one-time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: collect-and-publish
+  cancel-in-progress: false
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download icons
+        env:
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: |
+          for f in favicon.ico favicon-32.png favicon-512.png pwa-192.png; do
+            curl -fsSL "$DASHBOARD_URL/$f" -o "docs/$f"
+            file "docs/$f"
+          done
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/favicon.ico docs/favicon-32.png docs/favicon-512.png docs/pwa-192.png
+          git commit -m "기존 사이트 아이콘 복사" || echo "변경 없음"
+          git pull --rebase
+          git push
+
+  deploy:
+    needs: icons
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4
