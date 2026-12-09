@@ -15,7 +15,8 @@ on:
     types: [collect]
   push:
     branches: [main]
-    paths: ["docs/index.html"]
+    # 페이지 파일이나 이 설정 파일을 고치면 수집 없이 사이트만 다시 올립니다.
+    paths: ["docs/index.html", ".github/workflows/collect.yml"]
 
 permissions:
   contents: write
@@ -97,7 +98,6 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,5 +106,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+      # GitHub 쪽 일시 오류(방금 올린 파일을 못 찾음 등)로 배포가 실패하면 40초 뒤 한 번 더 시도합니다.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 40
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
