@@ -229,8 +229,38 @@
     if (state.tab === 'rank') renderRank();
   }
 
+  // 지난 회차도 지금 '키워드 & 아이디 관리' 설정(블로그 아이디·체험단 글 링크) 기준으로 색과 (체) 표시를 다시 계산합니다.
+  let liveTrackers = null;
+  function buildTrackers(c) {
+    const byBlog = new Map(), byPost = new Map();
+    (c && c.blogIds || []).forEach(b => {
+      const id = String(b.id || '').trim().toLowerCase(); if (!id) return;
+      const name = String(b.name || '').trim(), owner = String(b.owner || '').trim();
+      byBlog.set(id, name && owner ? `${name} (${owner})` : (name || owner));
+    });
+    (c && c.postLinks || []).forEach(p => { const k = normPost(String(p.url || '')); if (k) byPost.set(k, String(p.note || '').trim()); });
+    return { byBlog, byPost };
+  }
+  function classify(item) {
+    if (!liveTrackers) return item;
+    const u = normPost(String(item.u || '')), b = String(item.b || '').toLowerCase();
+    if (liveTrackers.byPost.has(u)) return { ...item, m: 'post', l: liveTrackers.byPost.get(u) };
+    if (liveTrackers.byBlog.has(b)) return { ...item, m: 'blog', l: liveTrackers.byBlog.get(b) };
+    return { ...item, m: undefined, l: undefined };
+  }
+  async function loadLiveTrackers() {
+    try { await loadConfig(); }
+    catch (e) {
+      // GitHub API 한도에 걸리면 공개 파일로 대신 읽습니다(최대 몇 분 늦을 수 있음).
+      const r = await fetch(`https://raw.githubusercontent.com/${OWNER}/${REPO}/main/config.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) throw e;
+      liveTrackers = buildTrackers(await r.json());
+    }
+  }
+
   function cell(item) {
     if (!item) return '<td class="other"></td>';
+    item = classify(item);
     const cls = item.m === 'post' ? 'post' : item.m === 'blog' ? 'blog' : 'other';
     const name = (item.m === 'post' ? '(체)' : '') + item.b;
     const tip = [item.t, item.d ? `발행 ${item.d}` : '', item.l ? `추적: ${item.l}` : '', '게시글 열기'].filter(Boolean).join('\n');
@@ -301,6 +331,7 @@
     const j = await r.json();
     state.config = JSON.parse(b64decode(j.content));
     state.sha = j.sha;
+    liveTrackers = buildTrackers(state.config);
   }
 
   async function loadAudit() {
@@ -319,7 +350,7 @@
       if (err) throw new Error(err);
       const body = { message, sha: state.sha, branch: 'main', content: b64encode(JSON.stringify(draft, null, 1) + '\n') };
       const r = await fetch(`${API}/contents/config.json`, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(body) });
-      if (r.ok) { const j = await r.json(); state.config = draft; state.sha = j.content.sha; loadAudit().then(() => state.tab === 'admin' && renderAdmin()); return; }
+      if (r.ok) { const j = await r.json(); state.config = draft; state.sha = j.content.sha; liveTrackers = buildTrackers(draft); loadAudit().then(() => state.tab === 'admin' && renderAdmin()); return; }
       if (r.status === 409 || r.status === 422) continue;
       if (r.status === 401 || r.status === 403 || r.status === 404) { store.del('ghToken'); renderAdmin(); throw new Error('편집 권한이 만료되었습니다. 편집 비밀번호를 다시 입력해 주세요.'); }
       throw new Error('저장하지 못했습니다 (' + r.status + ')');
@@ -599,7 +630,7 @@
         `<div class="ksec"><div class="kt"><span>일반 키워드 · ${g.keywords.length}개</span><button class="pill" data-ak="${g.id}:0">키워드 추가</button></div>${chips(g.keywords, false)}</div>` +
         `<div class="ksec" style="border-top:1px solid var(--line)"><div class="kt"><span>세부 키워드 · ${g.detailKeywords.length}개</span><button class="pill" data-ak="${g.id}:1">세부 키워드 추가</button></div>${chips(g.detailKeywords, true)}</div></div>`;
     });
-    h += '<p class="muted" style="font-size:10.5px;padding:0 14px">변경한 키워드와 아이디는 다음 수집(06시·18시)부터 순위에 반영됩니다.</p></div></div>';
+    h += '<p class="muted" style="font-size:10.5px;padding:0 14px">블로그 아이디·체험단 글 링크는 순위 화면에 바로 반영됩니다(지난 기록 포함). 키워드 추가·변경은 다음 수집(06시·18시)부터 반영됩니다.</p></div></div>';
 
     // 수정 이력
     h += `<div class="card"><div class="chead"><h3>수정 이력</h3></div><div class="cbody">` +
@@ -700,7 +731,7 @@
   $('closedlg').onclick = () => $('hidedlg').close();
   $('showall').onclick = () => { state.hidden.clear(); store.set('hiddenGroups', []); openHide(); renderRank(); };
   $('refresh').onclick = async () => {
-    try { if (state.tab === 'admin') await showAdmin(); else await loadIndex(true); toast('새로고침했습니다.'); }
+    try { if (state.tab === 'admin') await showAdmin(); else { await loadLiveTrackers().catch(() => {}); await loadIndex(true); } toast('새로고침했습니다.'); }
     catch (e) { toast('새로고침하지 못했습니다.'); }
   };
 
@@ -710,6 +741,7 @@
     try { const idx = await getJSON('data/index.json'); if (idx.runs && idx.runs[0] && state.index && idx.runs[0].id !== state.index.runs[0].id) { await loadIndex(false); toast('새 순위가 업데이트되었습니다.'); } } catch (e) {}
   }, 10 * 60 * 1000);
 
+  loadLiveTrackers().then(() => { if (state.tab === 'rank') renderRank(); }).catch(() => {});
   loadIndex(false).catch(() => {
     $('datelabel').textContent = '아직 수집된 회차가 없습니다';
     if (state.tab === 'rank') $('content').innerHTML = '<div class="empty">첫 수집이 끝나면 여기에 순위가 표시됩니다.</div>';
